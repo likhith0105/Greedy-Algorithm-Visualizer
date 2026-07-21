@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Greedy Algorithm Visualizer</title>
+    <style>
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== HEADER ========== */
+        header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 1.2rem 2rem;
+            border-bottom: 2px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        header h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        header p { color: #94a3b8; font-size: 0.9rem; }
+        .header-right { display: flex; align-items: center; gap: 1rem; }
+
+        /* ========== ALGORITHM TABS ========== */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            padding: 1rem 2rem 0;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { background: #334155; color: #e2e8f0; }
+        .tab-btn.active {
+            background: #0f172a;
+            color: #38bdf8;
+            border: 1px solid #334155;
+            border-bottom-color: #0f172a;
+        }
+
+        /* ========== MAIN LAYOUT ========== */
+        .main-container {
+            display: flex;
+            flex: 1;
+            gap: 0;
+        }
+        .content-area {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+        }
+        .panel-right {
+            width: 320px;
+            background: #1e293b;
+            border-left: 1px solid #334155;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* ========== CANVAS / VISUALIZATION ========== */
+        .viz-container {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1rem;
+            min-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        #mainCanvas {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            display: block;
+            background: #0f172a;
+            border-radius: 8px;
+        }
+
+        /* ========== CONTROLS ========== */
+        .controls {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 0.8rem 0;
+        }
+        .controls button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: #334155;
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .controls button:hover:not(:disabled) { background: #475569; transform: translateY(-1px); }
+        .controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .controls button.primary { background: #0ea5e9; }
+        .controls button.primary:hover:not(:disabled) { background: #0284c7; }
+        .controls button.success { background: #10b981; }
+        .controls button.success:hover:not(:disabled) { background: #059669; }
+        .controls button.danger { background: #ef4444; }
+        .controls button.danger:hover:not(:disabled) { background: #dc2626; }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+        .speed-control label { font-size: 0.8rem; color: #94a3b8; }
+        .speed-control input[type="range"] {
+            width: 80px;
+            accent-color: #38bdf8;
+        }
+        .step-info {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            padding: 0.4rem 0;
+        }
+
+        /* ========== INFO & LEGEND ========== */
+        .info-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        .info-box h3 { font-size: 0.9rem; color: #38bdf8; margin-bottom: 0.5rem; }
+        .info-box p, .info-box li { font-size: 0.82rem; color: #94a3b8; line-height: 1.5; }
+        .info-box ul { list-style: none; padding: 0; }
+        .info-box ul li::before { content: '▸ '; color: #38bdf8; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            padding: 0.5rem 0;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 1px solid #475569;
+        }
+
+        /* ========== INPUT PANEL ========== */
+        .input-panel {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        .input-panel h3 { font-size: 0.9rem; color: #38bdf8; margin-bottom: 0.6rem; }
+        .input-panel label { font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 0.3rem; }
+        .input-panel textarea, .input-panel input[type="text"] {
+            width: 100%;
+            padding: 0.5rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            resize: vertical;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .input-panel textarea:focus, .input-panel input[type="text"]:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        .input-panel .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+        .input-panel button {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 5px;
+            background: #334155;
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.78rem;
+            transition: all 0.2s;
+        }
+        .input-panel button:hover { background: #475569; }
+        .input-panel button.primary { background: #0ea5e9; }
+        .input-panel button.primary:hover { background: #0284c7; }
+
+        /* ========== RESULT TABLE ========== */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            margin-top: 0.6rem;
+        }
+        .result-table th {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 0.4rem 0.6rem;
+            text-align: left;
+            font-weight: 500;
+            border-bottom: 2px solid #334155;
+        }
+        .result-table td {
+            padding: 0.4rem 0.6rem;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+        .result-table tr:hover td { background: #1e293b; }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; }
+            .panel-right { width: 100%; border-left: none; border-top: 1px solid #334155; }
+            header { flex-direction: column; align-items: flex-start; }
+            .tabs { padding: 0.5rem 1rem; }
+            .content-area { padding: 1rem; }
+        }
+
+        /* ========== GRAPH EDITOR ========== */
+        .graph-tools {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+        .graph-tools button {
+            padding: 0.3rem 0.7rem;
+            background: #334155;
+            border: none;
+            border-radius: 4px;
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+        .graph-tools button:hover { background: #475569; }
+        .graph-tools button.active { background: #0ea5e9; }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header>
+    <div>
+        <h1>⚡ Greedy Algorithm Visualizer</h1>
+        <p>Illustrates algorithms that make the locally optimal choice at each step</p>
+    </div>
+    <div class="header-right">
+        <span style="color:#94a3b8;font-size:0.8rem;">
+            Applications: Data Compression · Scheduling · Networking
+        </span>
+    </div>
+</header>
+
+<!-- ==================== TABS ==================== -->
+<nav class="tabs" id="tabNav">
+    <button class="tab-btn active" data-algo="huffman">📦 Huffman Coding</button>
+    <button class="tab-btn" data-algo="knapsack">🎒 Fractional Knapsack</button>
+    <button class="tab-btn" data-algo="jobScheduling">📋 Job Scheduling</button>
+    <button class="tab-btn" data-algo="activitySelection">🏃 Activity Selection</button>
+    <button class="tab-btn" data-algo="prim">🔷 Prim's Algorithm</button>
+    <button class="tab-btn" data-algo="kruskal">🔶 Kruskal's Algorithm</button>
+</nav>
+
+<!-- ==================== MAIN ==================== -->
+<div class="main-container">
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+        <div class="viz-container">
+            <canvas id="mainCanvas"></canvas>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="primary" id="btnPlay">▶ Play</button>
+            <button id="btnStep">⏭ Step</button>
+            <button id="btnReset">⟳ Reset</button>
+            <button class="danger" id="btnClear">✕ Clear</button>
+            <div class="speed-control">
+                <label>Speed</label>
+                <input type="range" id="speedRange" min="1" max="10" value="5" />
+                <span id="speedLabel" style="font-size:0.8rem;color:#94a3b8;min-width:30px;">5</span>
+            </div>
+        </div>
+        <div class="step-info" id="stepInfo">Ready — click "Step" or "Play" to start.</div>
+
+        <!-- Result table (shown when algorithm completes) -->
+        <div id="resultSection" style="display:none; margin-top:1rem;">
+            <h3 style="font-size:0.9rem;color:#38bdf8;margin-bottom:0.4rem;">📊 Results</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel-right" id="rightPanel">
+        <!-- Description -->
+        <div class="info-box" id="algoDescription">
+            <h3>📖 Huffman Coding</h3>
+            <p>Builds an optimal prefix code by repeatedly merging the two least frequent symbols.</p>
+            <ul>
+                <li>Used in data compression (ZIP, JPEG, MP3)</li>
+                <li>Greedy choice: merge lowest frequency nodes</li>
+                <li>Produces variable-length codes</li>
+            </ul>
+        </div>
+
+        <!-- Input -->
+        <div class="input-panel" id="inputPanel">
+            <h3>✏️ Input</h3>
+            <div id="inputContent">
+                <label>Enter characters and frequencies (e.g., a:5, b:9, c:12, d:13, e:16, f:45)</label>
+                <textarea id="inputData" rows="3">a:5, b:9, c:12, d:13, e:16, f:45</textarea>
+                <div class="btn-group">
+                    <button class="primary" id="btnApplyInput">Apply</button>
+                    <button id="btnRandom">🎲 Random</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="info-box">
+            <h3>🎨 Legend</h3>
+            <div class="legend" id="legendContainer">
+                <div class="legend-item"><span class="legend-color" style="background:#0ea5e9;"></span> Selected / Optimal</div>
+                <div class="legend-item"><span class="legend-color" style="background:#f59e0b;"></span> Current Step</div>
+                <div class="legend-item"><span class="legend-color" style="background:#10b981;"></span> Completed</div>
+                <div class="legend-item"><span class="legend-color" style="background:#334155;"></span> Not Processed</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =========================================================
+   GREEDY ALGORITHM VISUALIZER — Full Implementation
+   ========================================================= */
+
+// ======================== CANVAS SETUP ========================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = (rect.width - 2) * dpr;
+    canvas.height = (rect.height - 2) * dpr;
+    canvas.style.width = (rect.width - 2) + 'px';
+    canvas.style.height = (rect.height - 2) + 'px';
+    ctx.scale(dpr, dpr);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ======================== STATE ========================
+let currentAlgo = 'huffman';
+let animationTimer = null;
+let isPlaying = false;
+let speed = 5;
+let stepData = null;    // { steps: [...], currentStep: -1, ... }
+
+// ======================== DOM REFS ========================
+const tabBtns = document.querySelectorAll('.tab-btn');
+const btnPlay = document.getElementById('btnPlay');
+const btnStep = document.getElementById('btnStep');
+const btnReset = document.getElementById('btnReset');
+const btnClear = document.getElementById('btnClear');
+const btnApplyInput = document.getElementById('btnApplyInput');
+const btnRandom = document.getElementById('btnRandom');
+const inputData = document.getElementById('inputData');
+const stepInfo = document.getElementById('stepInfo');
+const speedRange = document.getElementById('speedRange');
+const speedLabel = document.getElementById('speedLabel');
+const algoDescription = document.getElementById('algoDescription');
+const resultSection = document.getElementById('resultSection');
+const resultContent = document.getElementById('resultContent');
+
+// ======================== UTILITY ========================
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function getCanvasSize() {
+    return { w: canvas.width / (window.devicePixelRatio || 1), h: canvas.height / (window.devicePixelRatio || 1) };
+}
+
+function drawBackground() {
+    const { w, h } = getCanvasSize();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, h);
+}
+
+function drawText(text, x, y, color = '#e2e8f0', size = 13, align = 'center', baseline = 'middle') {
+    ctx.fillStyle = color;
+    ctx.font = `${size}px 'Segoe UI', system-ui, sans-serif`;
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(text, x, y);
+}
+
+function drawRect(x, y, w, h, color, radius = 6) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fill();
+}
+
+function drawCircle(x, y, r, color, strokeColor = null, lineWidth = 2) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (strokeColor) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+    }
+}
+
+function drawLine(x1, y1, x2, y2, color = '#475569', width = 2, dashed = false) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (dashed) ctx.setLineDash([6, 4]);
+    else ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function drawArrow(x1, y1, x2, y2, color = '#475569', width = 2) {
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = 10;
+    drawLine(x1, y1, x2, y2, color, width);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - 0.4), y2 - headLen * Math.sin(angle - 0.4));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + 0.4), y2 - headLen * Math.sin(angle + 0.4));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+}
+
+// ======================== ALGORITHM: HUFFMAN CODING ========================
+class HuffmanNode {
+    constructor(char, freq) { this.char = char; this.freq = freq; this.left = null; this.right = null; this.code = ''; }
+}
+
+function huffmanGenerateSteps(inputStr) {
+    // Parse input: "a:5, b:9, c:12, d:13, e:16, f:45"
+    const items = inputStr.split(',').map(s => s.trim()).filter(s => s);
+    const freqs = {};
+    for (const item of items) {
+        const parts = item.split(':');
+        if (parts.length === 2) {
+            const char = parts[0].trim();
+            const freq = parseInt(parts[1].trim());
+            if (!isNaN(freq)) freqs[char] = freq;
+        }
+    }
+    if (Object.keys(freqs).length < 2) return null;
+
+    const steps = [];
+    let nodes = Object.entries(freqs).map(([char, freq]) => new HuffmanNode(char, freq));
+    nodes.sort((a, b) => a.freq - b.freq);
+
+    // Initial state
+    steps.push({
+        type: 'init',
+        message: `Initial frequencies: ${Object.entries(freqs).map(([c,f]) => `${c}:${f}`).join(', ')}`,
+        nodes: nodes.map(n => ({ char: n.char, freq: n.freq })),
+        highlightIndex: -1
+    });
+
+    let stepCount = 0;
+    while (nodes.length > 1) {
+        nodes.sort((a, b) => a.freq - b.freq);
+        const left = nodes.shift();
+        const right = nodes.shift();
+
+        steps.push({
+            type: 'merge',
+            message: `Merge "${left.char}" (${left.freq}) + "${right.char}" (${right.freq}) → new node (${left.freq + right.freq})`,
+            mergeLeft: { char: left.char, freq: left.freq },
+            mergeRight: { char: right.char, freq: right.freq },
+            remaining: nodes.map(n => ({ char: n.char, freq: n.freq })),
+            highlightIndex: stepCount
+        });
+
+        const merged = new HuffmanNode(left.char + right.char, left.freq + right.freq);
+        merged.left = left;
+        merged.right = right;
+        nodes.push(merged);
+        stepCount++;
+    }
+
+    // Build codes
+    const root = nodes[0];
+    const codes = {};
+    function assignCodes(node, code) {
+        if (!node) return;
+        if (!node.left && !node.right) {
+            codes[node.char] = code || '0';
+            return;
+        }
+        assignCodes(node.left, code + '0');
+        assignCodes(node.right, code + '1');
+    }
+    assignCodes(root, '');
+
+    steps.push({
+        type: 'done',
+        message: `✅ Huffman tree built! Codes: ${Object.entries(codes).map(([c, code]) => `${c}: ${code}`).join(', ')}`,
+        codes: codes,
+        root: root
+    });
+
+    return { steps, root, codes, freqs };
+}
+
+// ======================== ALGORITHM: FRACTIONAL KNAPSACK ========================
+function knapsackGenerateSteps(inputStr) {
+    // Format: "weight:value, ..." e.g. "10:60, 20:100, 30:120"
+    // Capacity from a separate field or embedded: "capacity:50 | 10:60, 20:100, 30:120"
+    let capacity = 50;
+    let itemsStr = inputStr;
+    if (inputStr.includes('|')) {
+        const parts = inputStr.split('|');
+        const capMatch = parts[0].match(/\d+/);
+        if (capMatch) capacity = parseInt(capMatch[0]);
+        itemsStr = parts.slice(1).join('|');
+    }
+
+    const items = itemsStr.split(',').map(s => s.trim()).filter(s => s);
+    const parsed = [];
+    for (const item of items) {
+        const parts = item.split(':');
+        if (parts.length === 2) {
+            const w = parseFloat(parts[0].trim());
+            const v = parseFloat(parts[1].trim());
+            if (!isNaN(w) && !isNaN(v) && w > 0) parsed.push({ weight: w, value: v, ratio: v / w, fraction: 0, index: parsed.length });
+        }
+    }
+    if (parsed.length === 0) return null;
+
+    parsed.sort((a, b) => b.ratio - a.ratio);
+
+    const steps = [];
+    steps.push({
+        type: 'init',
+        message: `Knapsack capacity: ${capacity}. Items sorted by value/weight ratio.`,
+        items: parsed.map(i => ({ ...i })),
+        capacity,
+        remainingCapacity: capacity,
+        totalValue: 0,
+        highlightIndex: -1
+    });
+
+    let remaining = capacity;
+    let totalValue = 0;
+    const taken = parsed.map(() => 0);
+
+    for (let i = 0; i < parsed.length; i++) {
+        const item = parsed[i];
+        if (remaining <= 0) break;
+
+        let fraction = 0;
+        if (item.weight <= remaining) {
+            fraction = 1;
+        } else {
+            fraction = remaining / item.weight;
+        }
+
+        taken[i] = fraction;
+        const valueTaken = fraction * item.value;
+        totalValue += valueTaken;
+        remaining -= fraction * item.weight;
+
+        steps.push({
+            type: 'take',
+            message: `Take ${(fraction*100).toFixed(0)}% of item (w=${item.weight}, v=${item.value}, ratio=${item.ratio.toFixed(2)}) → +${valueTaken.toFixed(1)} value`,
+            items: parsed.map((it, idx) => ({ ...it, fraction: taken[idx] })),
+            capacity,
+            remainingCapacity: remaining,
+            totalValue,
+            highlightIndex: i,
+            currentItem: { ...item, fraction }
+        });
+    }
+
+    steps.push({
+        type: 'done',
+        message: `✅ Total value: ${totalValue.toFixed(2)}. Remaining capacity: ${remaining.toFixed(1)}`,
+        items: parsed.map((it, idx) => ({ ...it, fraction: taken[idx] })),
+        capacity,
+        remainingCapacity: remaining,
+        totalValue,
+        done: true
+    });
+
+    return { steps, capacity, totalValue };
+}
+
+// ======================== ALGORITHM: JOB SCHEDULING ========================
+function jobSchedulingSteps(inputStr) {
+    // "jobName:deadline:profit, ..." e.g. "J1:2:60, J2:1:100, J3:3:20, J4:2:40"
+    const items = inputStr.split(',').map(s => s.trim()).filter(s => s);
+    const jobs = [];
+    let maxDeadline = 0;
+    for (const item of items) {
+        const parts = item.split(':');
+        if (parts.length === 3) {
+            const name = parts[0].trim();
+            const deadline = parseInt(parts[1].trim());
+            const profit = parseInt(parts[2].trim());
+            if (!isNaN(deadline) && !isNaN(profit)) {
+                jobs.push({ name, deadline, profit, index: jobs.length });
+                if (deadline > maxDeadline) maxDeadline = deadline;
+            }
+        }
+    }
+    if (jobs.length === 0) return null;
+
+    // Sort by profit descending
+    const sorted = [...jobs].sort((a, b) => b.profit - a.profit);
+
+    const steps = [];
+    steps.push({
+        type: 'init',
+        message: `Jobs sorted by profit descending. Max deadline: ${maxDeadline}`,
+        jobs: sorted.map(j => ({ ...j, selected: false })),
+        schedule: new Array(maxDeadline + 1).fill(null),
+        highlightIndex: -1
+    });
+
+    const schedule = new Array(maxDeadline + 1).fill(null);
+    const selectedJobs = [];
+
+    for (let i = 0; i < sorted.length; i++) {
+        const job = sorted[i];
+        // Find a free slot from min(deadline, maxDeadline) down to 1
+        let slot = -1;
+        for (let d = Math.min(job.deadline, maxDeadline); d >= 1; d--) {
+            if (schedule[d] === null) { slot = d; break; }
+        }
+
+        if (slot !== -1) {
+            schedule[slot] = job;
+            selectedJobs.push(job);
+            steps.push({
+                type: 'assign',
+                message: `✅ Assign "${job.name}" (p=${job.profit}, d=${job.deadline}) to slot [${slot}]`,
+                jobs: sorted.map(j => ({ ...j, selected: selectedJobs.includes(j) })),
+                schedule: [...schedule],
+                highlightIndex: i,
+                slot
+            });
+        } else {
+            steps.push({
+                type: 'skip',
+                message: `❌ Skip "${job.name}" (p=${job.profit}, d=${job.deadline}) — no available slot`,
+                jobs: sorted.map(j => ({ ...j, selected: selectedJobs.includes(j) })),
+                schedule: [...schedule],
+                highlightIndex: i,
+                slot: -1
+            });
+        }
+    }
+
+    const totalProfit = selectedJobs.reduce((sum, j) => sum + j.profit, 0);
+    steps.push({
+        type: 'done',
+        message: `✅ Total Profit: ${totalProfit}. Schedule: ${schedule.filter(s => s).map(s => s.name).join(' → ')}`,
+        jobs: sorted.map(j => ({ ...j, selected: selectedJobs.includes(j) })),
+        schedule,
+        totalProfit
+    });
+
+    return { steps, maxDeadline, totalProfit };
+}
+
+// ======================== ALGORITHM: ACTIVITY SELECTION ========================
+function activitySelectionSteps(inputStr) {
+    // "name:start:finish, ..." e.g. "A1:1:3, A2:2:5, A3:4:7, A4:1:8, A5:5:9, A6:8:10"
+    const items = inputStr.split(',').map(s => s.trim()).filter(s => s);
+    const activities = [];
+    for (const item of items) {
+        const parts = item.split(':');
+        if (parts.length === 3) {
+            const name = parts[0].trim();
+            const start = parseInt(parts[1].trim());
+            const finish = parseInt(parts[2].trim());
+            if (!isNaN(start) && !isNaN(finish)) {
+                activities.push({ name, start, finish, index: activities.length });
+            }
+        }
+    }
+    if (activities.length === 0) return null;
+
+    // Sort by finish time
+    const sorted = [...activities].sort((a, b) => a.finish - b.finish);
+
+    const steps = [];
+    steps.push({
+        type: 'init',
+        message: `Activities sorted by finish time.`,
+        activities: sorted.map(a => ({ ...a, selected: false })),
+        highlightIndex: -1
+    });
+
+    const selected = [];
+    let lastFinish = 0;
+
+    for (let i = 0; i < sorted.length; i++) {
+        const act = sorted[i];
+        if (act.start >= lastFinish) {
+            selected.push(act);
+            lastFinish = act.finish;
+            steps.push({
+                type: 'select',
+                message: `✅ Select "${act.name}" [${act.start}, ${act.finish}) — compatible`,
+                activities: sorted.map(a => ({ ...a, selected: selected.includes(a) })),
+                highlightIndex: i,
+                lastFinish
+            });
+        } else {
+            steps.push({
+                type: 'skip',
+                message: `❌ Skip "${act.name}" [${act.start}, ${act.finish}) — overlaps with selected`,
+                activities: sorted.map(a => ({ ...a, selected: selected.includes(a) })),
+                highlightIndex: i,
+                lastFinish
+            });
+        }
+    }
+
+    steps.push({
+        type: 'done',
+        message: `✅ Selected ${selected.length} activities: ${selected.map(a => a.name).join(', ')}`,
+        activities: sorted.map(a => ({ ...a, selected: selected.includes(a) })),
+        selected
+    });
+
+    return { steps, selected };
+}
+
+// ======================== ALGORITHM: PRIM'S MST ========================
+let graphEditorMode = 'node'; // 'node' | 'edge'
+let graphNodes = [];
+let graphEdges = [];
+let graphNodeRadius = 20;
+
+function primGenerateSteps() {
+    if (graphNodes.length < 2) return null;
+    const n = graphNodes.length;
+    const adj = Array.from({ length: n }, () => []);
+    for (const e of graphEdges) {
+        adj[e.from].push({ to: e.to, weight: e.weight });
+        adj[e.to].push({ to: e.from, weight: e.weight });
+    }
+
+    const steps = [];
+    const visited = new Array(n).fill(false);
+    const parent = new Array(n).fill(-1);
+    const key = new Array(n).fill(Infinity);
+    const inMST = new Array(n).fill(false);
+
+    key[0] = 0;
+
+    steps.push({
+        type: 'init',
+        message: `Starting Prim's from node 0. ${n} nodes, ${graphEdges.length} edges.`,
+        visited: [...visited],
+        inMST: [...inMST],
+        key: [...key],
+        parent: [...parent]
+    });
+
+    for (let count = 0; count < n; count++) {
+        let u = -1;
+        let minKey = Infinity;
+        for (let v = 0; v < n; v++) {
+            if (!visited[v] && key[v] < minKey) {
+                minKey = key[v];
+                u = v;
+            }
+        }
+        if (u === -1) break;
+        visited[u] = true;
+        inMST[u] = true;
+
+        let msg = `Select node ${u} (key=${key[u] === Infinity ? '∞' : key[u]})`;
+        if (parent[u] !== -1) {
+            const edge = graphEdges.find(e => (e.from === parent[u] && e.to === u) || (e.from === u && e.to === parent[u]));
+            msg += ` via edge weight ${edge ? edge.weight : '?'}`;
+        }
+        steps.push({
+            type: 'select',
+            message: msg,
+            visited: [...visited],
+            inMST: [...inMST],
+            key: [...key],
+            parent: [...parent],
+            highlightNode: u
+        });
+
+        for (const neighbor of adj[u]) {
+            const v = neighbor.to;
+            const w = neighbor.weight;
+            if (!visited[v] && w < key[v]) {
+                key[v] = w;
+                parent[v] = u;
+            }
+        }
+    }
+
+    const mstEdges = [];
+    let totalWeight = 0;
+    for (let v = 1; v < n; v++) {
+        if (parent[v] !== -1) {
+            const edge = graphEdges.find(e => (e.from === parent[v] && e.to === v) || (e.from === v && e.to === parent[v]));
+            if (edge) {
+                mstEdges.push(edge);
+                totalWeight += edge.weight;
+            }
+        }
+    }
+
+    steps.push({
+        type: 'done',
+        message: `✅ MST complete! Total weight: ${totalWeight}. Edges: ${mstEdges.length}`,
+        visited: [...visited],
+        inMST: [...inMST],
+        key: [...key],
+        parent: [...parent],
+        mstEdges,
+        totalWeight
+    });
+
+    return { steps, mstEdges, totalWeight };
+}
+
+// ======================== ALGORITHM: KRUSKAL'S MST ========================
+function kruskalGenerateSteps() {
+    if (graphNodes.length < 2) return null;
+
+    const sortedEdges = [...graphEdges].sort((a, b) => a.weight - b.weight);
+    const n = graphNodes.length;
+    const parent = Array.from({ length: n }, (_, i) => i);
+    const rank = new Array(n).fill(0);
+
+    function find(x) {
+        if (parent[x] !== x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+    function union(x, y) {
+        const rx = find(x), ry = find(y);
+        if (rx === ry) return false;
+        if (rank[rx] < rank[ry]) parent[rx] = ry;
+        else if (rank[ry] < rank[rx]) parent[ry] = rx;
+        else { parent[ry] = rx; rank[rx]++; }
+        return true;
+    }
+
+    const steps = [];
+    const mstEdges = [];
+
+    steps.push({
+        type: 'init',
+        message: `Kruskal's: ${n} nodes, ${graphEdges.length} edges. Edges sorted by weight.`,
+        sortedEdges: sortedEdges.map(e => ({ ...e })),
+        mstEdges: [],
+        highlightEdge: -1
+    });
+
+    for (let i = 0; i < sortedEdges.length; i++) {
+        const e = sortedEdges[i];
+        const u = e.from, v = e.to;
+
+        if (find(u) !== find(v)) {
+            union(u, v);
+            mstEdges.push(e);
+            steps.push({
+                type: 'add',
+                message: `✅ Add edge (${u}-${v}) weight ${e.weight} — connects different components`,
+                sortedEdges: sortedEdges.map(edge => ({ ...edge })),
+                mstEdges: [...mstEdges],
+                highlightEdge: i,
+                edgeStatus: 'added'
+            });
+        } else {
+            steps.push({
+                type: 'skip',
+                message: `❌ Skip edge (${u}-${v}) weight ${e.weight} — would create a cycle`,
+                sortedEdges: sortedEdges.map(edge => ({ ...edge })),
+                mstEdges: [...mstEdges],
+                highlightEdge: i,
+                edgeStatus: 'skipped'
+            });
+        }
+    }
+
+    const totalWeight = mstEdges.reduce((sum, e) => sum + e.weight, 0);
+    steps.push({
+        type: 'done',
+        message: `✅ MST complete! Total weight: ${totalWeight}. Edges: ${mstEdges.length}`,
+        mstEdges: [...mstEdges],
+        totalWeight,
+        sortedEdges: sortedEdges.map(e => ({ ...e }))
+    });
+
+    return { steps, mstEdges, totalWeight };
+}
+
+// ======================== DRAWING FUNCTIONS ========================
+
+function drawHuffmanState(state) {
+    const { w, h } = getCanvasSize();
+    drawBackground();
+
+    if (state.type === 'init') {
+        drawText('📦 Huffman Coding — Initial Frequencies', w/2, 30, '#38bdf8', 16);
+        const items = state.nodes || [];
+        const startX = w/2 - (items.length * 60)/2;
+        items.forEach((item, i) => {
+            const x = startX + i * 70 + 30;
+            drawRect(x - 30, h/2 - 25, 60, 50, '#1e293b', 8);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(x - 30, h/2 - 25, 60, 50, 8);
+            ctx.stroke();
+            drawText(item.char, x, h/2 - 5, '#e2e8f0', 16);
+            drawText(`(${item.freq})`, x, h/2 + 18, '#94a3b8', 11);
+        });
+        drawText(state.message, w/2, h - 40, '#94a3b8', 12);
+    } else if (state.type === 'merge') {
+        drawText('📦 Huffman Coding — Merging', w/2, 30, '#38bdf8', 16);
+        // Show merge left and right
+        const cx = w/2;
+        const cy = h/2 - 20;
+        // Left box
+        drawRect(cx - 130, cy - 25, 80, 50, '#f59e0b', 8);
+        drawText(state.mergeLeft.char, cx - 90, cy, '#0f172a', 16);
+        drawText(`(${state.mergeLeft.freq})`, cx - 90, cy + 20, '#0f172a', 11);
+        // Plus
+        drawText('+', cx - 25, cy, '#94a3b8', 20);
+        // Right box
+        drawRect(cx + 40, cy - 25, 80, 50, '#f59e0b', 8);
+        drawText(state.mergeRight.char, cx + 80, cy, '#0f172a', 16);
+        drawText(`(${state.mergeRight.freq})`, cx + 80, cy + 20, '#0f172a', 11);
+        // Equals
+        drawText('=', cx + 142, cy, '#38bdf8', 20);
+        // Merged box
+        drawRect(cx + 160, cy - 25, 80, 50, '#10b981', 8);
+        drawText(state.mergeLeft.freq + state.mergeRight.freq + '', cx + 200, cy, '#0f172a', 16);
+
+        // Remaining nodes
+        drawText('Remaining:', 30, cy + 80, '#94a3b8', 12);
+        state.remaining.forEach((item, i) => {
+            const x = 30 + i * 70;
+            drawRect(x, cy + 90, 55, 40, '#334155', 6);
+            drawText(item.char, x + 27, cy + 108, '#e2e8f0', 13);
+            drawText(`(${item.freq})`, x + 27, cy + 125, '#94a3b8', 9);
+        });
+
+        drawText(state.message, w/2, h - 40, '#f59e0b', 12);
+    } else if (state.type === 'done') {
+        drawText('📦 Huffman Coding — Complete!', w/2, 30, '#10b981', 16);
+        const codes = state.codes || {};
+        const entries = Object.entries(codes);
+        const startY = 70;
+        entries.forEach(([char, code], i) => {
+            const x = 60 + (i % 3) * 180;
+            const y = startY + Math.floor(i / 3) * 60;
+            drawRect(x, y, 150, 45, '#1e293b', 8);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(x, y, 150, 45, 8);
+            ctx.stroke();
+            drawText(`"${char}" →`, x + 30, y + 22, '#e2e8f0', 13);
+            drawText(code, x + 110, y + 22, '#38bdf8', 15, 'center');
+        });
+        drawText(state.message, w/2, h - 30, '#10b981', 12);
+    }
+}
+
+function drawKnapsackState(state) {
+    const { w, h } = getCanvasSize();
+    drawBackground();
+    drawText('🎒 Fractional Knapsack', w/2, 25, '#38bdf8', 16);
+
+    if (!state || !state.items) return;
+
+    const items = state.items || [];
+    const barWidth = Math.min(50, (w - 60) / items.length - 10);
+    const startX = w/2 - (items.length * (barWidth + 10)) / 2;
+    const baseY = h/2 + 20;
+
+    // Draw knapsack
+    drawRect(20, baseY - 30, 30, 60, state.remainingCapacity > 0 ? '#334155' : '#10b981', 4);
+    drawText('KS', 35, baseY, '#94a3b8', 10);
+    drawText(`${state.remainingCapacity?.toFixed(1) ?? '?'}`, 35, baseY + 25, '#94a3b8', 9);
+
+    // Draw items
+    items.forEach((item, i) => {
+        const x = startX + i * (barWidth + 10);
+        const maxH = 120;
+        const ratioH = Math.min(maxH, (item.weight / 10) * 40);
+        const filledH = ratioH * (item.fraction || 0);
+        const isHighlight = i === state.highlightIndex;
+
+        // Outline
+        ctx.strokeStyle = isHighlight ? '#f59e0b' : '#334155';
+        ctx.lineWidth = isHighlight ? 3 : 1;
+        ctx.beginPath();
+        ctx.roundRect(x, baseY - ratioH, barWidth, ratioH, 4);
+        ctx.stroke();
+
+        // Filled portion
+        if (filledH > 0) {
+            ctx.fillStyle = isHighlight ? '#f59e0b' : '#0ea5e9';
+            ctx.beginPath();
+            ctx.roundRect(x, baseY - filledH, barWidth, filledH, 4);
+            ctx.fill();
+        }
+
+        drawText(`w=${item.weight}`, x + barWidth/2, baseY + 15, '#94a3b8', 9);
+        drawText(`v=${item.value}`, x + barWidth/2, baseY + 28, '#94a3b8', 9);
+        drawText(`r=${item.ratio.toFixed(2)}`, x + barWidth/2, baseY + 41, '#64748b', 8);
+        if (item.fraction > 0) {
+            drawText(`${(item.fraction * 100).toFixed(0)}%`, x + barWidth/2, baseY - ratioH - 10, '#f59e0b', 10);
+        }
+    });
+
+    drawText(`Total Value: ${state.totalValue?.toFixed(1) ?? '0'}`, w/2, baseY + 70, '#10b981', 14);
+    drawText(state.message || '', w/2, h - 25, state.type === 'done' ? '#10b981' : '#f59e0b', 11);
+}
+
+function drawJobSchedulingState(state) {
+    const { w, h } = getCanvasSize();
+    drawBackground();
+    drawText('📋 Job Scheduling', w/2, 25, '#38bdf8', 16);
+
+    if (!state || !state.jobs) return;
+
+    const jobs = state.jobs;
+    const schedule = state.schedule || [];
+    const maxDeadline = schedule.length - 1;
+
+    // Draw schedule slots
+    const slotSize = Math.min(60, (w - 60) / (maxDeadline || 1));
+    const startX = w/2 - ((maxDeadline || 1) * (slotSize + 4)) / 2;
+    const scheduleY = h/2 - 40;
+
+    drawText('Schedule Timeline', w/2, scheduleY - 30, '#94a3b8', 11);
+    for (let d = 1; d <= maxDeadline; d++) {
+        const x = startX + (d - 1) * (slotSize + 4);
+        drawRect(x, scheduleY, slotSize, 40, '#1e293b', 4);
+        ctx.strokeStyle = schedule[d] ? '#10b981' : '#334155';
+        ctx.lineWidth = schedule[d] ? 2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(x, scheduleY, slotSize, 40, 4);
+        ctx.stroke();
+
+        if (schedule[d]) {
+            drawText(schedule[d].name, x + slotSize/2, scheduleY + 15, '#10b981', 10);
+            drawText(`p=${schedule[d].profit}`, x + slotSize/2, scheduleY + 30, '#10b981', 8);
+        }
+        drawText(`[${d}]`, x + slotSize/2, scheduleY + 50, '#64748b', 9);
+    }
+
+    // Draw sorted jobs below
+    const jobY = scheduleY + 80;
+    drawText('Jobs (sorted by profit ↓)', w/2, jobY - 10, '#94a3b8', 11);
+    jobs.forEach((job, i) => {
+        const x = 20 + i * 85;
+        const isHighlight = i === state.highlightIndex;
+        const isSelected = job.selected;
+        const color = isSelected ? '#10b981' : (isHighlight ? '#f59e0b' : '#334155');
+        drawRect(x, jobY, 75, 35, color, 6);
+        drawText(job.name, x + 37, jobY + 13, isSelected || isHighlight ? '#0f172a' : '#e2e8f0', 11);
+        drawText(`d=${job.deadline} p=${job.profit}`, x + 37, jobY + 27, isSelected || isHighlight ? '#0f172a' : '#94a3b8', 8);
+    });
+
+    drawText(state.message || '', w/2, h - 25, state.type === 'done' ? '#10b981' : '#f59e0b', 11);
+}
+
+function drawActivitySelectionState(state) {
+    const { w, h } = getCanvasSize();
+    drawBackground();
+    drawText('🏃 Activity Selection', w/2, 25, '#38bdf8', 16);
+
+    if (!state || !state.activities) return;
+
+    const acts = state.activities;
+    const maxTime = Math.max(...acts.map(a => a.finish), 10);
+    const timeScale = Math.min((w - 80) / maxTime, 50);
+    const barH = 28;
+    const gap = 8;
+    const startX = 60;
+    const startY = Math.max(50, h/2 - (acts.length * (barH + gap)) / 2);
+
+    // Time axis
+    drawLine(startX - 5, startY + acts.length * (barH + gap) + 10, startX + maxTime * timeScale + 10, startY + acts.length * (barH + gap) + 10, '#334155', 1);
+    for (let t = 0; t <= maxTime; t += 1) {
+        const x = startX + t * timeScale;
+        drawLine(x, startY + acts.length * (barH + gap) + 5, x, startY + acts.length * (barH + gap) + 15, '#334155', 1);
+        drawText(`${t}`, x, startY + acts.length * (barH + gap) + 28, '#64748b', 9);
+    }
+
+    acts.forEach((act, i) => {
+        const y = startY + i * (barH + gap);
+        const x1 = startX + act.start * timeScale;
+        const x2 = startX + act.finish * timeScale;
+        const isHighlight = i === state.highlightIndex;
+        const isSelected = act.selected;
+        const color = isSelected ? '#10b981' : (isHighlight ? '#f59e0b' : '#334155');
+
+        drawRect(x1, y, x2 - x1, barH, color, 4);
+        drawText(act.name, (x1 + x2)/2, y + barH/2, isSelected || isHighlight ? '#0f172a' : '#e2e8f0', 11);
+        drawText(`${act.start}-${act.finish}`, (x1 + x2)/2, y + barH - 4, isSelected || isHighlight ? '#0f172a' : '#94a3b8', 8);
+    });
+
+    drawText(state.message || '', w/2, h - 25, state.type === 'done' ? '#10b981' : '#f59e0b', 11);
+}
+
+function drawGraphState(state, isPrim = true) {
+    const { w, h } = getCanvasSize();
+    drawBackground();
+
+    const algoName = isPrim ? 'Prim\'s Algorithm' : 'Kruskal\'s Algorithm';
+    drawText(isPrim ? '🔷 ' + algoName : '🔶 ' + algoName, w/2, 25, '#38bdf8', 16);
+
+    if (graphNodes.length === 0) {
+        drawText('Click "Add Node" mode, then click canvas to add nodes. Then switch to "Add Edge" mode.', w/2, h/2, '#94a3b8', 14);
+        drawText('After adding nodes & edges, press "Apply" to run the algorithm.', w/2, h/2 + 30, '#64748b', 12);
+        return;
+    }
+
+    // Draw edges
+    const mstEdges = state && state.type === 'done' ? (state.mstEdges || []) : [];
+    const mstEdgeSet = new Set(mstEdges.map(e => `${Math.min(e.from, e.to)}-${Math.max(e.from, e.to)}`));
+    const highlightEdgeIdx = state ? state.highlightEdge : -1;
+    const sortedEdges = state ? (state.sortedEdges || []) : [];
+    const edgeStatus = state ? state.edgeStatus : null;
+
+    graphEdges.forEach((edge, idx) => {
+        const from = graphNodes[edge.from];
+        const to = graphNodes[edge.to];
+        if (!from || !to) return;
+        const isMST = mstEdgeSet.has(`${Math.min(edge.from, edge.to)}-${Math.max(edge.from, edge.to)}`);
+        const isHighlight = idx === highlightEdgeIdx;
+        const isCurrentEdge = isHighlight && edgeStatus === 'added';
+
+        let color = '#334155';
+        let width = 2;
+        let dashed = false;
+        if (isCurrentEdge) { color = '#f59e0b'; width = 3; }
+        else if (isMST) { color = '#10b981'; width = 3; }
+        else if (isHighlight) { color = '#ef4444'; width = 2; dashed = true; }
+
+        drawLine(from.x, from.y, to.x, to.y, color, width, dashed);
+        // Edge weight
+        const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+        drawText(`${edge.weight}`, mx, my - 8, isMST ? '#10b981' : '#64748b', 11);
+    });
+
+    // Draw nodes
+    const visited = state ? (state.visited || []) : [];
+    const inMST = state ? (state.inMST || []) : [];
+    const highlightNode = state ? state.highlightNode : -1;
+
+    graphNodes.forEach((node, i) => {
+        const isVisited = visited[i];
+        const isInMST = inMST[i];
+        const isHighlight = i === highlightNode;
+        let color = '#334155';
+        if (isHighlight) color = '#f59e0b';
+        else if (isInMST) color = '#10b981';
+        else if (isVisited) color = '#0ea5e9';
+
+        drawCircle(node.x, node.y, graphNodeRadius, color, '#475569', 2);
+        drawText(`${i}`, node.x, node.y, '#fff', 12);
+    });
+
+    if (state) {
+        drawText(state.message || '', w/2, h - 25, state.type === 'done' ? '#10b981' : '#f59e0b', 11);
+    }
+
+    // Key values for Prim's
+    if (isPrim && state && state.key) {
+        drawText('Key values:', w - 120, 50, '#94a3b8', 11);
+        state.key.forEach((k, i) => {
+            const display = k === Infinity ? '∞' : k;
+            const color = inMST[i] ? '#10b981' : '#94a3b8';
+            drawText(`[${i}]: ${display}`, w - 120, 70 + i * 20, color, 10, 'left');
+        });
+    }
+}
+
+// ======================== STEP EXECUTOR ========================
+
+async function executeStep() {
+    if (!stepData || !stepData.steps || stepData.steps.length === 0) return;
+
+    stepData.currentStep++;
+    if (stepData.currentStep >= stepData.steps.length) {
+        stepData.currentStep = stepData.steps.length - 1;
+        stopPlayback();
+        btnPlay.textContent = '▶ Play';
+        isPlaying = false;
+    }
+
+    const state = stepData.steps[stepData.currentStep];
+
+    // Update step info
+    stepInfo.textContent = `Step ${stepData.currentStep + 1}/${stepData.steps.length}: ${state.message}`;
+    updateButtons();
+
+    // Draw based on algorithm
+    drawCurrentState(state);
+
+    // Show result on done
+    if (state.type === 'done') {
+        showResults(state);
+    }
+
+    // Continue playing
+    if (isPlaying && stepData.currentStep < stepData.steps.length - 1) {
+        const delay = Math.max(200, 1500 - speed * 130);
+        await sleep(delay);
+        if (isPlaying) executeStep();
+    } else if (stepData.currentStep >= stepData.steps.length - 1) {
+        stopPlayback();
+        btnPlay.textContent = '▶ Play';
+        isPlaying = false;
+    }
+}
+
+function drawCurrentState(state) {
+    switch (currentAlgo) {
+        case 'huffman': drawHuffmanState(state); break;
+        case 'knapsack': drawKnapsackState(state); break;
+        case 'jobScheduling': drawJobSchedulingState(state); break;
+        case 'activitySelection': drawActivitySelectionState(state); break;
+        case 'prim': drawGraphState(state, true); break;
+        case 'kruskal': drawGraphState(state, false); break;
+    }
+}
+
+function showResults(state) {
+    resultSection.style.display = 'block';
+    const { w, h } = getCanvasSize();
+
+    switch (currentAlgo) {
+        case 'huffman': {
+            const codes = state.codes || {};
+            let html = `<table class="result-table"><tr><th>Character</th><th>Frequency</th><th>Huffman Code</th></tr>`;
+            const freqs = stepData.freqs || {};
+            Object.entries(codes).forEach(([char, code]) => {
+                const freq = freqs[char] || '?';
+                html += `<tr><td>"${char}"</td><td>${freq}</td><td style="color:#38bdf8;font-family:monospace;">${code}</td></tr>`;
+            });
+            html += `</table>`;
+            resultContent.innerHTML = html;
+            break;
+        }
+        case 'knapsack': {
+            const items = state.items || [];
+            let html = `<table class="result-table"><tr><th>Item</th><th>Weight</th><th>Value</th><th>Ratio</th><th>Taken</th></tr>`;
+            items.forEach((item, i) => {
+                const pct = (item.fraction * 100).toFixed(0);
+                html += `<tr><td>#${i+1}</td><td>${item.weight}</td><td>${item.value}</td><td>${item.ratio.toFixed(2)}</td><td>${pct}%</td></tr>`;
+            });
+            html += `<tr style="border-top:2px solid #334155;"><td colspan="4" style="text-align:right;font-weight:bold;">Total Value:</td><td style="color:#10b981;font-weight:bold;">${state.totalValue.toFixed(2)}</td></tr>`;
+            html += `</table>`;
+            resultContent.innerHTML = html;
+            break;
+        }
+        case 'jobScheduling': {
+            const schedule = state.schedule || [];
+            let html = `<table class="result-table"><tr><th>Slot</th><th>Job</th><th>Profit</th></tr>`;
+            let total = 0;
+            for (let d = 1; d < schedule.length; d++) {
+                if (schedule[d]) {
+                    html += `<tr><td>[${d}]</td><td>${schedule[d].name}</td><td>${schedule[d].profit}</td></tr>`;
+                    total += schedule[d].profit;
+                } else {
+                    html += `<tr><td>[${d}]</td><td style="color:#64748b;">—</td><td>0</td></tr>`;
+                }
+            }
+            html += `<tr style="border-top:2px solid #334155;"><td colspan="2" style="text-align:right;font-weight:bold;">Total Profit:</td><td style="color:#10b981;font-weight:bold;">${total}</td></tr>`;
+            html += `</table>`;
+            resultContent.innerHTML = html;
+            break;
+        }
+        case 'activitySelection': {
+            const selected = state.selected || [];
+            let html = `<table class="result-table"><tr><th>#</th><th>Activity</th><th>Start</th><th>Finish</th></tr>`;
+            selected.forEach((act, i) => {
+                html += `<tr><td>${i+1}</td><td>${act.name}</td><td>${act.start}</td><td>${act.finish}</td></tr>`;
+            });
+            html += `</table><p style="color:#10b981;margin-top:0.5rem;">Total: ${selected.length} activities selected</p>`;
+            resultContent.innerHTML = html;
+            break;
+        }
+        case 'prim':
+        case 'kruskal': {
+            const mstEdges = state.mstEdges || [];
+            let html = `<table class="result-table"><tr><th>#</th><th>Edge</th><th>Weight</th></tr>`;
+            let total = 0;
+            mstEdges.forEach((edge, i) => {
+                html += `<tr><td>${i+1}</td><td>${edge.from} — ${edge.to}</td><td>${edge.weight}</td></tr>`;
+                total += edge.weight;
+            });
+            html += `<tr style="border-top:2px solid #334155;"><td colspan="2" style="text-align:right;font-weight:bold;">Total Weight:</td><td style="color:#10b981;font-weight:bold;">${total}</td></tr>`;
+            html += `</table>`;
+            resultContent.innerHTML = html;
+            break;
+        }
+    }
+}
+
+function startPlayback() {
+    if (!stepData || !stepData.steps || stepData.steps.length === 0) return;
+    if (stepData.currentStep >= stepData.steps.length - 1) {
+        stepData.currentStep = -1;
+    }
+    isPlaying = true;
+    btnPlay.textContent = '⏸ Pause';
+    executeStep();
+}
+
+function stopPlayback() {
+    isPlaying = false;
+    btnPlay.textContent = '▶ Play';
+    if (animationTimer) {
+        clearTimeout(animationTimer);
+        animationTimer = null;
+    }
+}
+
+function stepForward() {
+    if (!stepData || !stepData.steps || stepData.steps.length === 0) return;
+    stopPlayback();
+    if (stepData.currentStep >= stepData.steps.length - 1) return;
+    executeStep();
+}
+
+function resetAlgorithm() {
+    stopPlayback();
+    if (stepData && stepData.steps && stepData.steps.length > 0) {
+        stepData.currentStep = -1;
+        stepInfo.textContent = `Step 0/${stepData.steps.length}: Reset — click "Step" or "Play" to start.`;
+        updateButtons();
+        // Draw initial state
+        if (stepData.steps[0]) {
+            drawCurrentState(stepData.steps[0]);
+        }
+    }
+}
+
+function updateButtons() {
+    const atEnd = stepData && stepData.currentStep >= stepData.steps.length - 1;
+    btnStep.disabled = atEnd || !stepData;
+    btnReset.disabled = !stepData;
+}
+
+// ======================== INPUT HANDLING ========================
+
+function getActiveInput() {
+    return document.getElementById('inputData');
+}
+
+function applyInput() {
+    stopPlayback();
+    resultSection.style.display = 'none';
+
+    const activeInput = getActiveInput();
+    if (!activeInput) return;
+    const input = activeInput.value.trim();
+    if (!input) return;
+
+    let result = null;
+    switch (currentAlgo) {
+        case 'huffman':
+            result = huffmanGenerateSteps(input);
+            break;
+        case 'knapsack':
+            result = knapsackGenerateSteps(input);
+            break;
+        case 'jobScheduling':
+            result = jobSchedulingSteps(input);
+            break;
+        case 'activitySelection':
+            result = activitySelectionSteps(input);
+            break;
+        case 'prim':
+            result = primGenerateSteps();
+            break;
+        case 'kruskal':
+            result = kruskalGenerateSteps();
+            break;
+    }
+
+    if (!result) {
+        stepInfo.textContent = '⚠️ Invalid input or insufficient data. Please check your input format.';
+        return;
+    }
+
+    stepData = result;
+    stepData.currentStep = -1;
+    stepInfo.textContent = `Step 0/${stepData.steps.length}: ${stepData.steps[0]?.message || 'Ready'}`;
+    updateButtons();
+
+    // Draw initial state
+    if (stepData.steps[0]) {
+        drawCurrentState(stepData.steps[0]);
+    }
+}
+
+function generateRandomInput() {
+    const algo = currentAlgo;
+    const activeInput = getActiveInput();
+    if (!activeInput) return;
+    switch (algo) {
+        case 'huffman': {
+            const chars = 'abcdefghij';
+            const n = 4 + Math.floor(Math.random() * 4);
+            let freqs = [];
+            for (let i = 0; i < n; i++) {
+                freqs.push(`${chars[i]}:${5 + Math.floor(Math.random() * 50)}`);
+            }
+            activeInput.value = freqs.join(', ');
+            break;
+        }
+        case 'knapsack': {
+            const n = 3 + Math.floor(Math.random() * 4);
+            let items = [];
+            for (let i = 0; i < n; i++) {
+                items.push(`${5 + Math.floor(Math.random() * 25)}:${10 + Math.floor(Math.random() * 120)}`);
+            }
+            const cap = 30 + Math.floor(Math.random() * 40);
+            activeInput.value = `${cap} | ${items.join(', ')}`;
+            break;
+        }
+        case 'jobScheduling': {
+            const n = 4 + Math.floor(Math.random() * 3);
+            let jobs = [];
+            for (let i = 0; i < n; i++) {
+                jobs.push(`J${i+1}:${1 + Math.floor(Math.random() * 4)}:${10 + Math.floor(Math.random() * 100)}`);
+            }
+            activeInput.value = jobs.join(', ');
+            break;
+        }
+        case 'activitySelection': {
+            const n = 5 + Math.floor(Math.random() * 3);
+            let acts = [];
+            let cur = 0;
+            for (let i = 0; i < n; i++) {
+                const s = cur + Math.floor(Math.random() * 3);
+                const f = s + 1 + Math.floor(Math.random() * 4);
+                acts.push(`A${i+1}:${s}:${f}`);
+                cur = s;
+            }
+            // Shuffle
+            for (let i = acts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [acts[i], acts[j]] = [acts[j], acts[i]];
+            }
+            activeInput.value = acts.join(', ');
+            break;
+        }
+        case 'prim':
+        case 'kruskal': {
+            // For graph algorithms, random generation creates nodes and edges
+            generateRandomGraph();
+            applyInput();
+            return;
+        }
+    }
+    applyInput();
+}
+
+// ======================== GRAPH EDITOR ========================
+
+function generateRandomGraph() {
+    graphNodes = [];
+    graphEdges = [];
+    const { w, h } = getCanvasSize();
+    const n = 4 + Math.floor(Math.random() * 3);
+    const padding = 60;
+    for (let i = 0; i < n; i++) {
+        graphNodes.push({
+            x: padding + Math.random() * (w - 2 * padding),
+            y: 80 + Math.random() * (h - 180)
+        });
+    }
+    // Generate edges (ensure connectivity)
+    const edges = new Set();
+    for (let i = 1; i < n; i++) {
+        const other = Math.floor(Math.random() * i);
+        const wgt = 1 + Math.floor(Math.random() * 15);
+        graphEdges.push({ from: i, to: other, weight: wgt });
+        edges.add(`${Math.min(i, other)}-${Math.max(i, other)}`);
+    }
+    // Add some extra random edges
+    const extra = 1 + Math.floor(Math.random() * 3);
+    for (let e = 0; e < extra; e++) {
+        const i = Math.floor(Math.random() * n);
+        let j = Math.floor(Math.random() * n);
+        if (i === j) j = (j + 1) % n;
+        const key = `${Math.min(i, j)}-${Math.max(i, j)}`;
+        if (!edges.has(key)) {
+            edges.add(key);
+            graphEdges.push({ from: i, to: j, weight: 1 + Math.floor(Math.random() * 15) });
+        }
+    }
+    updateGraphInput();
+    drawCurrentGraph();
+}
+
+function updateGraphInput() {
+    const activeInput = getActiveInput();
+    if (!activeInput) return;
+    let str = '';
+    for (const edge of graphEdges) {
+        str += `${edge.from}:${edge.to}:${edge.weight}, `;
+    }
+    str = str.replace(/, $/, '');
+    activeInput.value = str || '0:1:5, 1:2:3, 2:3:7, 0:3:4';
+}
+
+function drawCurrentGraph() {
+    const { w, h } = getCanvasSize();
+    drawBackground();
+    if (graphNodes.length === 0) {
+        drawText('Click "Add Node" mode, then click canvas to add nodes.', w/2, h/2, '#94a3b8', 14);
+        drawText('Switch to "Add Edge" mode and click two nodes to connect them.', w/2, h/2 + 30, '#64748b', 12);
+        return;
+    }
+    // Draw edges
+    for (const edge of graphEdges) {
+        const from = graphNodes[edge.from];
+        const to = graphNodes[edge.to];
+        if (!from || !to) continue;
+        drawLine(from.x, from.y, to.x, to.y, '#475569', 2);
+        const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+        drawText(`${edge.weight}`, mx, my - 8, '#94a3b8', 11);
+    }
+    // Draw nodes
+    for (let i = 0; i < graphNodes.length; i++) {
+        drawCircle(graphNodes[i].x, graphNodes[i].y, graphNodeRadius, '#334155', '#0ea5e9', 2);
+        drawText(`${i}`, graphNodes[i].x, graphNodes[i].y, '#fff', 13);
+    }
+    drawText(`Nodes: ${graphNodes.length} | Edges: ${graphEdges.length}`, w/2, 60, '#94a3b8', 12);
+    drawText(`Mode: ${graphEditorMode === 'node' ? '🟢 Add Node (click canvas)' : '🔵 Add Edge (click 2 nodes)'}`, w/2, h - 20, '#38bdf8', 11);
+}
+
+// ======================== CANVAS INTERACTION (Graph Editor) ========================
+let edgeSelectFirst = null;
+
+canvas.addEventListener('click', (e) => {
+    if (currentAlgo !== 'prim' && currentAlgo !== 'kruskal') return;
+    if (stepData && stepData.steps && stepData.currentStep >= 0) return; // Don't allow editing during algorithm
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const scaleX = (canvas.width / (window.devicePixelRatio || 1)) / rect.width;
+    const scaleY = (canvas.height / (window.devicePixelRatio || 1)) / rect.height;
+    const cx = x * scaleX;
+    const cy = y * scaleY;
+
+    if (graphEditorMode === 'node') {
+        graphNodes.push({ x: cx, y: cy });
+        drawCurrentGraph();
+        updateGraphInput();
+    } else if (graphEditorMode === 'edge') {
+        // Find nearest node
+        let nearest = -1;
+        let minDist = 30;
+        for (let i = 0; i < graphNodes.length; i++) {
+            const dx = cx - graphNodes[i].x;
+            const dy = cy - graphNodes[i].y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < minDist) {
+                minDist = dist;
+                nearest = i;
+            }
+        }
+        if (nearest === -1) return;
+
+        if (edgeSelectFirst === null) {
+            edgeSelectFirst = nearest;
+            // Highlight
+            drawCurrentGraph();
+            drawCircle(graphNodes[nearest].x, graphNodes[nearest].y, graphNodeRadius + 4, 'transparent', '#f59e0b', 3);
+        } else {
+            if (nearest !== edgeSelectFirst) {
+                const existing = graphEdges.find(e =>
+                    (e.from === edgeSelectFirst && e.to === nearest) ||
+                    (e.from === nearest && e.to === edgeSelectFirst)
+                );
+                if (!existing) {
+                    const weight = 1 + Math.floor(Math.random() * 15);
+                    graphEdges.push({ from: edgeSelectFirst, to: nearest, weight });
+                }
+                updateGraphInput();
+            }
+            edgeSelectFirst = null;
+            drawCurrentGraph();
+        }
+    }
+});
+
+// ======================== TAB SWITCHING ========================
+
+const algoDescriptions = {
+    huffman: {
+        title: '📖 Huffman Coding',
+        desc: 'Builds an optimal prefix code by repeatedly merging the two least frequent symbols.',
+        points: ['Used in data compression (ZIP, JPEG, MP3)', 'Greedy choice: merge lowest frequency nodes', 'Produces variable-length codes'],
+        inputFormat: 'a:5, b:9, c:12, d:13, e:16, f:45',
+        inputLabel: 'Enter characters and frequencies (e.g., a:5, b:9, c:12, d:13, e:16, f:45)'
+    },
+    knapsack: {
+        title: '🎒 Fractional Knapsack',
+        desc: 'Selects fractions of items to maximize value given a weight capacity.',
+        points: ['Items sorted by value/weight ratio', 'Greedy choice: take highest ratio first', 'Optimal for fractional knapsack'],
+        inputFormat: 'capacity | weight:value, ...',
+        inputLabel: 'Format: "50 | 10:60, 20:100, 30:120" or just "10:60, 20:100, 30:120" (default cap=50)'
+    },
+    jobScheduling: {
+        title: '📋 Job Scheduling',
+        desc: 'Maximizes profit by scheduling jobs within their deadlines.',
+        points: ['Jobs sorted by profit descending', 'Greedy choice: schedule highest profit job latest possible', 'Used in task scheduling'],
+        inputFormat: 'J1:2:60, J2:1:100, J3:3:20, J4:2:40',
+        inputLabel: 'Format: jobName:deadline:profit, e.g., "J1:2:60, J2:1:100, J3:3:20"'
+    },
+    activitySelection: {
+        title: '🏃 Activity Selection',
+        desc: 'Selects the maximum number of non-overlapping activities.',
+        points: ['Activities sorted by finish time', 'Greedy choice: pick earliest finishing compatible activity', 'Used in resource scheduling'],
+        inputFormat: 'A1:1:3, A2:2:5, A3:4:7, A4:1:8, A5:5:9',
+        inputLabel: 'Format: name:start:finish, e.g., "A1:1:3, A2:2:5, A3:4:7"'
+    },
+    prim: {
+        title: '🔷 Prim\'s Algorithm (MST)',
+        desc: 'Finds Minimum Spanning Tree by growing a set from a starting node.',
+        points: ['Greedy choice: add smallest edge connecting tree to a new node', 'Builds MST incrementally', 'Used in network design'],
+        inputFormat: 'Click canvas to create graph',
+        inputLabel: 'Use the graph editor below. Click to add nodes/edges, then Apply.'
+    },
+    kruskal: {
+        title: '🔶 Kruskal\'s Algorithm (MST)',
+        desc: 'Finds Minimum Spanning Tree by sorting edges and adding them in order.',
+        points: ['Greedy choice: add smallest edge that doesn\'t create a cycle', 'Uses Union-Find data structure', 'Used in network design'],
+        inputFormat: 'Click canvas to create graph',
+        inputLabel: 'Use the graph editor below. Click to add nodes/edges, then Apply.'
+    }
+};
+
+function switchAlgorithm(algo) {
+    currentAlgo = algo;
+
+    // Stop any running animation
+    stopPlayback();
+    resultSection.style.display = 'none';
+    stepData = null;
+    updateButtons();
+
+    // Update tabs
+    tabBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.algo === algo);
+    });
+
+    // Update description
+    const desc = algoDescriptions[algo];
+    if (desc) {
+        algoDescription.innerHTML = `
+            <h3>${desc.title}</h3>
+            <p>${desc.desc}</p>
+            <ul>
+                ${desc.points.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+        `;
+        // Update input
+        const inputContent = document.getElementById('inputContent');
+        const isGraph = algo === 'prim' || algo === 'kruskal';
+        if (isGraph) {
+            inputContent.innerHTML = `
+                <label>Use the graph editor on the canvas to add nodes & edges</label>
+                <div class="graph-tools" id="graphTools">
+                    <button class="${graphEditorMode === 'node' ? 'active' : ''}" data-graph-action="node">🟢 Add Node</button>
+                    <button class="${graphEditorMode === 'edge' ? 'active' : ''}" data-graph-action="edge">🔵 Add Edge</button>
+                </div>
+                <label>Edge list (auto-generated):</label>
+                <textarea id="inputData" rows="2" readonly style="opacity:0.7;"></textarea>
+                <div class="btn-group">
+                    <button class="primary" data-graph-action="run">Apply / Run</button>
+                    <button data-graph-action="random">🎲 Random Graph</button>
+                    <button data-graph-action="clear">🗑 Clear Graph</button>
+                </div>
+            `;
+            // Use event delegation on the input panel
+            const inputPanel = document.getElementById('inputContent');
+            inputPanel.onclick = function(e) {
+                const btn = e.target.closest('[data-graph-action]');
+                if (!btn) return;
+                const action = btn.dataset.graphAction;
+                switch (action) {
+                    case 'node':
+                        graphEditorMode = 'node';
+                        edgeSelectFirst = null;
+                        document.querySelectorAll('#graphTools button').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        if (currentAlgo === 'prim' || currentAlgo === 'kruskal') drawCurrentGraph();
+                        break;
+                    case 'edge':
+                        graphEditorMode = 'edge';
+                        edgeSelectFirst = null;
+                        document.querySelectorAll('#graphTools button').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        if (currentAlgo === 'prim' || currentAlgo === 'kruskal') drawCurrentGraph();
+                        break;
+                    case 'clear':
+                        graphNodes = [];
+                        graphEdges = [];
+                        edgeSelectFirst = null;
+                        resultSection.style.display = 'none';
+                        stepData = null;
+                        updateButtons();
+                        if (currentAlgo === 'prim' || currentAlgo === 'kruskal') drawCurrentGraph();
+                        updateGraphInput();
+                        break;
+                    case 'random':
+                        generateRandomInput();
+                        break;
+                    case 'run':
+                        applyInput();
+                        break;
+                }
+            };
+            updateGraphInput();
+            drawCurrentGraph();
+        } else {
+            inputContent.innerHTML = `
+                <label>${desc.inputLabel}</label>
+                <textarea id="inputData" rows="3">${desc.inputFormat}</textarea>
+                <div class="btn-group">
+                    <button class="primary" id="btnApplyInput2">Apply</button>
+                    <button id="btnRandom2">🎲 Random</button>
+                </div>
+            `;
+            // Delegate events
+            const inputPanel = document.getElementById('inputContent');
+            inputPanel.onclick = function(e) {
+                const target = e.target;
+                if (target.id === 'btnApplyInput2') {
+                    const ta = document.getElementById('inputData');
+                    if (ta) {
+                        ta.value = ta.value; // ensure value
+                        applyInput();
+                    }
+                } else if (target.id === 'btnRandom2') {
+                    generateRandomInput();
+                }
+            };
+        }
+    }
+
+    // Clear and reset
+    resultSection.style.display = 'none';
+
+    // If graph algorithm, draw graph; else draw placeholder
+    if (algo === 'prim' || algo === 'kruskal') {
+        drawCurrentGraph();
+        stepInfo.textContent = 'Graph editor mode — add nodes & edges, then click Apply.';
+    } else {
+        const { w, h } = getCanvasSize();
+        drawBackground();
+        drawText(`⚡ ${algoDescriptions[algo]?.title || algo}`, w/2, h/2 - 20, '#38bdf8', 20);
+        drawText('Enter your input in the right panel and click "Apply"', w/2, h/2 + 20, '#94a3b8', 14);
+        stepInfo.textContent = 'Ready — enter input and click "Apply".';
+    }
+}
+
+// ======================== EVENT BINDINGS ========================
+
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        switchAlgorithm(btn.dataset.algo);
+    });
+});
+
+btnPlay.addEventListener('click', () => {
+    if (!stepData || !stepData.steps || stepData.steps.length === 0) {
+        applyInput();
+        setTimeout(() => {
+            if (stepData && stepData.steps && stepData.steps.length > 0) {
+                startPlayback();
+            }
+        }, 100);
+        return;
+    }
+    if (isPlaying) {
+        stopPlayback();
+    } else {
+        startPlayback();
+    }
+});
+
+btnStep.addEventListener('click', stepForward);
+btnReset.addEventListener('click', resetAlgorithm);
+
+btnClear.addEventListener('click', () => {
+    stopPlayback();
+    stepData = null;
+    resultSection.style.display = 'none';
+    updateButtons();
+    const { w, h } = getCanvasSize();
+    drawBackground();
+    drawText('⚡ Greedy Algorithm Visualizer', w/2, h/2 - 10, '#334155', 24);
+    drawText('Select an algorithm and enter input', w/2, h/2 + 20, '#1e293b', 14);
+    stepInfo.textContent = 'Cleared — select a tab and enter input.';
+});
+
+btnApplyInput.addEventListener('click', applyInput);
+btnRandom.addEventListener('click', generateRandomInput);
+
+speedRange.addEventListener('input', () => {
+    speed = parseInt(speedRange.value);
+    speedLabel.textContent = speed;
+});
+
+// ======================== INIT ========================
+
+// Draw initial empty state
+const { w, h } = getCanvasSize();
+drawBackground();
+drawText('⚡ Greedy Algorithm Visualizer', w/2, h/2 - 10, '#334155', 24);
+drawText('Select an algorithm and enter input to visualize', w/2, h/2 + 20, '#1e293b', 14);
+stepInfo.textContent = 'Welcome! Choose an algorithm from the tabs above.';
+
+// Handle window resize for graph
+window.addEventListener('resize', () => {
+    if (currentAlgo === 'prim' || currentAlgo === 'kruskal') {
+        if (!stepData || stepData.currentStep < 0) {
+            drawCurrentGraph();
+        }
+    }
+});
+
+console.log('⚡ Greedy Algorithm Visualizer loaded!');
+console.log('Algorithms: Huffman Coding, Fractional Knapsack, Job Scheduling, Activity Selection, Prim\'s, Kruskal\'s');
+</script>
+</body>
+</html>
+
